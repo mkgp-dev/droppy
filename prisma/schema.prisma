@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  folders   Folder[]
+  files     File[]
+}
+
+model Folder {
+  id        String      @id @default(uuid())
+  name      String
+  ownerId   String
+  owner     User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Folder?     @relation("FolderToFolder", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]    @relation("FolderToFolder")
+  files     File[]      @relation("FolderFiles")
+  shares    ShareLink[]
+  createdAt DateTime    @default(now())
+}
+
+model File {
+  id          String      @id @default(uuid())
+  name        String
+  mimeType    String
+  size        Int
+  folderId    String?
+  folder      Folder?     @relation("FolderFiles", fields: [folderId], references: [id], onDelete: SetNull)
+  ownerId     String
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  storagePath String
+  storageUrl  String
+  shares      ShareLink[]
+  createdAt   DateTime    @default(now())
+}
+
+model ShareLink {
+  id        String   @id @default(uuid())
+  folderId  String?
+  fileId    String?
+  folder    Folder?  @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  file      File?    @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("sessions")
+}

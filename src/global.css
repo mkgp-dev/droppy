@@ -1,0 +1,14 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+@layer base {
+    @theme {
+        --font-sans: 'Inter Variable', sans-serif;
+    }
+    html {
+        @apply scroll-smooth antialiased;
+    }
+    body {
+        @apply min-h-screen bg-linear-to-b from-slate-900 via-slate-900 to-slate-950 text-slate-100;
+    }
+}

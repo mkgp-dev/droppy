@@ -1,0 +1,48 @@
+<section class="flex items-center justify-center min-h-[75vh]">
+    <div class="w-full max-w-md shadow-xl">
+        <table class="w-full text-sm text-left rtl:text-right text-body">
+            <tbody>
+                <tr class="bg-slate-800 border-b border-slate-900">
+                    <td class="px-6 py-4">Filename</td>
+                    <td class="px-6 py-4">
+                        <%= file.name %>
+                    </td>
+                </tr>
+                <tr class="bg-slate-800 border-b border-slate-900">
+                    <td class="px-6 py-4">File type</td>
+                    <td class="px-6 py-4">
+                        <%= file.mimeType %>
+                    </td>
+                </tr>
+                <tr class="bg-slate-800 border-b border-slate-900">
+                    <td class="px-6 py-4">Size</td>
+                    <td class="px-6 py-4">
+                        <%= file.size %> bytes
+                    </td>
+                </tr>
+                <tr class="bg-slate-800 border-b border-slate-900">
+                    <td class="px-6 py-4">Date uploaded</td>
+                    <td class="px-6 py-4">
+                        <%= file.createdAt.toLocaleString() %>
+                    </td>
+                </tr>
+                <tr class="bg-slate-800 border-b border-slate-900">
+                    <td class="px-6 py-4">Action</td>
+                    <td class="px-6 py-4">
+                        <div class="flex gap-3">
+                            <a class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500"
+                                href="<%= publicView && shareLinkId ? `/share/${shareLinkId}/file/${file.id}/download` : `/files/${file.id}/download` %>">Download</a>
+                            <% if (!publicView) { %>
+                                <form action="/share/file/<%= file.id %>" method="post">
+                                    <button
+                                        class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500 cursor-pointer">Share
+                                        this file</button>
+                                </form>
+                                <% } %>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>

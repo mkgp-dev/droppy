@@ -1,0 +1,34 @@
+<section class="space-y-6">
+    <div class="flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-semibold text-white">Your Folders</h1>
+        <form action="/folders" method="post" class="flex items-center gap-3">
+            <input name="name" placeholder="New folder name" required
+                class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none placeholder:text-slate-500" />
+            <button
+                class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 cursor-pointer">Create</button>
+        </form>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+        <% if (!folders.length) { %>
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-6 text-slate-300">No folders yet. Create one
+                to get started.</div>
+            <% } %>
+                <% folders.forEach(f=> { %>
+                    <div class="rounded-xl border border-slate-800 bg-slate-900 p-4 shadow">
+                        <div class="flex items-center justify-between">
+                            <a href="/folders/<%= f.id %>"
+                                class="text-lg font-semibold text-white hover:text-indigo-300">
+                                <%= f.name %>
+                            </a>
+                            <form action="/folders/<%= f.id %>/delete" method="post">
+                                <button class="text-sm text-rose-400 hover:text-rose-300 cursor-pointer">Delete</button>
+                            </form>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-1">
+                            <%= f.children.length %> subfolders · <%= f.files.length %> files
+                        </p>
+                    </div>
+                    <% }) %>
+    </div>
+</section>

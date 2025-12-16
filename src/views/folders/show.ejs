@@ -1,0 +1,117 @@
+<section class="space-y-6">
+    <div class="flex items-center justify-between gap-4">
+        <div>
+            <p class="text-sm text-slate-400 mb-1">Folder</p>
+            <h1 class="text-2xl font-semibold text-white">
+                <%= folder.name %>
+            </h1>
+        </div>
+        <% if (!publicView) { %>
+            <div class="flex items-center gap-2">
+                <form action="/share/folder/<%= folder.id %>" method="post">
+                    <button
+                        class="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-500 cursor-pointer">Share</button>
+                </form>
+
+                <form action="/folders/<%= folder.id %>/delete" method="post">
+                    <button
+                        class="rounded-lg border border-rose-500/60 px-4 py-2 text-rose-200 hover:bg-rose-500/10 cursor-pointer">Delete</button>
+                </form>
+            </div>
+            <% } %>
+    </div>
+
+    <% if (!publicView) { %>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 shadow space-y-4">
+            <h2 class="text-lg font-semibold text-white">Upload file</h2>
+            <form action="/files/upload" method="post" enctype="multipart/form-data" class="space-y-3">
+                <input type="hidden" name="folderId" value="<%= folder.id %>" />
+                <input type="file" name="file" required
+                    class="w-full cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-slate-200 file:mr-4 file:cursor-pointer file:rounded-md file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-indigo-500" />
+                <button
+                    class="w-full rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 cursor-pointer">Upload</button>
+            </form>
+        </div>
+        <% } %>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-white">Files</h2>
+                </div>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <% if (!folder.files.length) { %>
+                        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 text-slate-300">No files yet.
+                        </div>
+                        <% } %>
+                            <% folder.files.forEach(file=> { %>
+                                <div class="rounded-xl border border-slate-800 bg-slate-900 p-4 shadow space-y-2">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="font-semibold text-white">
+                                                <%= file.name %>
+                                            </p>
+                                            <p class="text-xs text-slate-400">
+                                                <%= file.mimeType %>, <%= file.size %> bytes
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <% if (publicView && shareLinkId) { %>
+                                                <a class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-100 hover:bg-slate-700 cursor-pointer"
+                                                    href="/share/<%= shareLinkId %>/folder/<%= folder.id %>/file/<%= file.id %>">Details</a>
+                                                <a class="rounded-lg bg-indigo-600 px-3 py-1 text-xs text-white hover:bg-indigo-500 cursor-pointer"
+                                                    href="/share/<%= shareLinkId %>/folder/<%= folder.id %>/file/<%= file.id %>/download">Download</a>
+                                                <% } else { %>
+                                                    <a class="rounded-lg bg-slate-800 px-3 py-1 text-xs text-slate-100 hover:bg-slate-700 cursor-pointer"
+                                                        href="/files/<%= file.id %>">Details</a>
+                                                    <a class="rounded-lg bg-indigo-600 px-3 py-1 text-xs text-white hover:bg-indigo-500 cursor-pointer"
+                                                        href="/files/<%= file.id %>/download">Download</a>
+                                                    <form action="/share/file/<%= file.id %>" method="post">
+                                                        <button
+                                                            class="rounded-lg bg-emerald-600 px-3 py-1 text-xs text-white hover:bg-emerald-500 cursor-pointer">Share</button>
+                                                    </form>
+                                                    <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold text-white">Subfolders</h2>
+                    <% if (!publicView) { %>
+                        <form action="/folders" method="post" class="flex items-center gap-3">
+                            <input type="hidden" name="parentId" value="<%= folder.id %>" />
+                            <input name="name" placeholder="New subfolder" required
+                                class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-white focus:border-indigo-500 focus:outline-none placeholder:text-slate-500" />
+                            <button
+                                class="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 cursor-pointer">Add</button>
+                        </form>
+                        <% } %>
+                </div>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <% if (!folder.children.length) { %>
+                        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5 text-slate-300">No subfolders.
+                        </div>
+                        <% } %>
+                            <% folder.children.forEach(child=> { %>
+                                <% if (publicView && shareLinkId) { %>
+                                    <a href="/share/<%= shareLinkId %>/folder/<%= child.id %>"
+                                        class="block rounded-xl border border-slate-800 bg-slate-900 p-4 shadow hover:border-indigo-500/50 hover:shadow-indigo-500/20">
+                                        <p class="text-white font-semibold">
+                                            <%= child.name %>
+                                        </p>
+                                    </a>
+                                    <% } else { %>
+                                        <a href="/folders/<%= child.id %>"
+                                            class="block rounded-xl border border-slate-800 bg-slate-900 p-4 shadow hover:border-indigo-500/50 hover:shadow-indigo-500/20">
+                                            <p class="text-white font-semibold">
+                                                <%= child.name %>
+                                            </p>
+                                        </a>
+                                        <% } %>
+                                            <% }) %>
+                </div>
+            </div>
+</section>
